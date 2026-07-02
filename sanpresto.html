@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SanPresto | Menu</title>
+    
+    <!-- YÖNLENDİRME KODU -->
+    <script>
+        try {
+            if (!sessionStorage.getItem('sanpresto_landing_seen') && window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
+                window.location.replace('./index.html');
+            }
+        } catch (error) {
+            console.error("Yönlendirme hatası (Önizleme ortamında normaldir):", error);
+        }
+    </script>
+
+    <meta name="description" content="SanPresto Cafe & Restaurant Dijital Menüsü. Pizzalar, makarnalar, atıştırmalıklar ve daha fazlası.">
+    <meta property="og:title" content="SanPresto | Dijital Menü">
+    <meta property="og:description" content="SanPresto lezzetlerini inceleyin ve hemen sipariş verin.">
+    <!-- HATA DÜZELTİLDİ: Sanpretto.jfif yerine sanpresto.jfif kullanıldı -->
+    <meta property="og:image" content="sanpresto.jfif">
+    <meta property="og:type" content="website">
+
+    <!-- RESMİN HEMEN YÜKLENMESİ İÇİN PRELOAD EKLENDİ -->
+    <link rel="preload" as="image" href="sanpresto.jfif" fetchpriority="high">
+
+    <!-- CDN bağlantıları -->
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.20/babel.min.js"></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#FF5A1F',
+                        secondary: '#262626',
+                        surface: '#FFFFFF',
+                        background: '#F9FAFB',
+                        darkSurface: '#121212',
+                        darkBackground: '#000000',
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'float': '0 10px 40px -10px rgba(255, 90, 31, 0.3)',
+                        'glow': '0 0 15px rgba(255, 90, 31, 0.5)',
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
+                        'zoom-in': 'zoomIn 0.3s ease-out'
+                    },
+                    keyframes: {
+                        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+                        slideUp: { '0%': { transform: 'translateY(100%)' }, '100%': { transform: 'translateY(0)' } },
+                        zoomIn: { '0%': { transform: 'scale(0.95)', opacity: '0' }, '100%': { transform: 'scale(1)', opacity: '1' } }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html { scroll-behavior: smooth; }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        .nav-safe-padding {
+            padding-top: 8px;
+            padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+        }
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+    </style>
+</head>
+<body class="bg-background text-gray-800 antialiased selection:bg-primary selection:text-white pb-16 md:pb-16">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo, useRef } = React;
+
+        const Icon = ({ path, size = 20, className = "" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {path}
+            </svg>
+        );
+
+        const Icons = {
+            Search: <path d="m21 21-4.3-4.3M11 17a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/>,
+            X: <path d="M18 6 6 18M6 6l12 12"/>,
+            MenuIcon: <><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></>,
+            Maximize: <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>,
+            Moon: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>,
+            Sun: <><circle cx="12" cy="12" r="5"/><path d="M12 1v2"/><path d="M12 21v2"/><path d="M4.22 4.22l1.42 1.42"/><path d="M18.36 18.36l1.42 1.42"/><path d="M1 12h2"/><path d="M21 12h2"/><path d="M4.22 19.78l1.42-1.42"/><path d="M18.36 5.64l1.42-1.42"/></>,
+            Phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>,
+            MapPin: <><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></>,
+            Clock: <><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></>,
+            Instagram: <><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></>,
+            ChevronLeft: <path d="M15 18l-6-6 6-6"/>,
+            ChevronRight: <path d="m9 18 6-6-6-6"/>,
+            ChevronDown: <path d="m6 9 6 6 6-6"/>,
+            List: <><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></>,
+            Grid: <><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></>
+        };
+
+        const TRANSLATIONS = {
+            tr: {
+                searchPlaceholder: "Menüde ara... (Örn: Margarita vb.)",
+                menu: "Menü",
+                ingredients: "İçindekiler",
+                notFound: "Ürün bulunamadı.",
+                contact: "İletişim",
+                phone: "Telefon",
+                address: "Adres",
+                social: "Sosyal Medya",
+                workingHours: "Çalışma Saatleri",
+                socialMedia: "Sosyal Medya",
+                getDirections: "Yol Tarifi Al",
+                call: "Ara",
+                contactSubtitle: "Bize ulaşın, sipariş verin veya ziyaret edin.",
+                back: "Geri",
+                close: "Kapat",
+                switchLang: "Dil değiştir",
+                switchTheme: "Karanlık temayı aç/kapat"
+            },
+            en: {
+                searchPlaceholder: "Search menu... (e.g. Margherita etc.)",
+                menu: "Menu",
+                ingredients: "Ingredients",
+                notFound: "No items found.",
+                contact: "Contact",
+                phone: "Phone",
+                address: "Address",
+                social: "Social Media",
+                workingHours: "Working Hours",
+                socialMedia: "Social Media",
+                getDirections: "Get Directions",
+                call: "Call",
+                contactSubtitle: "Contact us, place an order, or visit us.",
+                back: "Back",
+                close: "Close",
+                switchLang: "Switch language",
+                switchTheme: "Toggle dark mode"
+            },
+            de: {
+                searchPlaceholder: "Menü durchsuchen... (z.B. Margherita usw.)",
+                menu: "Menü",
+                ingredients: "Zutaten",
+                notFound: "Keine Artikel gefunden.",
+                contact: "Kontakt",
+                phone: "Telefon",
+                address: "Adresse",
+                social: "Soziale Medien",
+                workingHours: "Öffnungszeiten",
+                socialMedia: "Soziale Medien",
+                getDirections: "Wegbeschreibung",
+                call: "Anrufen",
+                contactSubtitle: "Kontaktieren Sie uns, bestellen Sie oder besuchen Sie uns.",
+                back: "Zurück",
+                close: "Schließen",
+                switchLang: "Sprache wechseln",
+                switchTheme: "Dunkelmodus umschalten"
+            }
+        };
+
+        const WORKING_DAYS = {
+            tr: ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'],
+            en: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+            de: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
+        };
+
+        const FALLBACK_IMAGE = "images/varsayilan.jpg";
+
+        const CATEGORIES = [
+            { id: 'Pizza', name_tr: 'Pizzalar', name_en: 'Pizzas', name_de: 'Pizzas' },
+            { id: 'Makarna', name_tr: 'Makarnalar', name_en: 'Pastas', name_de: 'Nudeln' },
+            { id: 'Atıştırmalıklar', name_tr: 'Atıştırmalıklar', name_en: 'Snacks', name_de: 'Snacks' },
+            { id: 'Tatlılar', name_tr: 'Tatlılar', name_en: 'Desserts', name_de: 'Desserts' },
+            { id: 'İçecekler', name_tr: 'İçecekler', name_en: 'Drinks', name_de: 'Getränke' }
+        ];
+
+        const MENU_ITEMS = [
+            { id: 1, category: 'Pizza', title_tr: 'Margarita', title_en: 'Margherita', title_de: 'Margherita', description_tr: 'El yapımı pizza sos, mozzarella, domates, zeytinyağı (32cm)', description_en: 'Handmade pizza sauce, mozzarella, tomato, olive oil (32cm)', description_de: 'Handgemachte Pizzasauce, Mozzarella, Tomate, Olivenöl (32cm)', price: 300, image: 'images/pizza/margarita.jpeg' },
+            { id: 2, category: 'Pizza', title_tr: 'Barbekü Tavuklu Pizza', title_en: 'BBQ Chicken Pizza', title_de: 'BBQ-Hähnchen-Pizza', description_tr: 'El yapımı pizza sos, mozzarella, renkli biberler, soğan, jalapeno, mısır, barbekü soslu tavuk, zeytinyağı (32cm)', description_en: 'Handmade pizza sauce, mozzarella, colorful peppers, onion, jalapeno, corn, BBQ chicken, olive oil (32cm)', description_de: 'Handgemachte Pizzasauce, Mozzarella, bunte Paprika, Zwiebeln, Jalapeños, Mais, BBQ-Hähnchen, Olivenöl (32cm)', price: 350, image: 'images/pizza/barbekü-tavuklu-pizza.jpeg' },
+            { id: 3, category: 'Pizza', title_tr: 'Presto Mix Pizza', title_en: 'Presto Mix Pizza', title_de: 'Presto Mix Pizza', description_tr: 'El yapımı pizza sos, mozzarella, mısır, mantar, renkli biberler, kangal dana sucuk, cheddar peyniri, zeytinyağı (32cm)', description_en: 'Handmade pizza sauce, mozzarella, corn, mushroom, colorful peppers, beef soujouk, cheddar cheese, olive oil (32cm)', description_de: 'Handgemachte Pizzasauce, Mozzarella, Mais, Pilze, bunte Paprika, Rindswurst (Sucuk), Cheddarkäse, Olivenöl (32cm)', price: 390, image: 'images/pizza/presto-mix-pizza.jpeg' },
+            { id: 23, category: 'Pizza', title_tr: '4 Peynirli Pizza', title_en: '4 Cheese Pizza', title_de: '4-Käse-Pizza', description_tr: 'El yapımı pizza sos, mozzarella, beyaz peynir, rokfor peyniri, cheddar peyniri, parmesan peyniri, zeytinyağı (32cm)', description_en: 'Handmade pizza sauce, mozzarella, white cheese, roquefort cheese, cheddar cheese, parmesan cheese, olive oil (32cm)', description_de: 'Handgemachte Pizzasauce, Mozzarella, Weißkäse, Roquefortkäse, Cheddarkäse, Parmesankäse, Olivenöl (32cm)', price: 350, image: 'images/pizza/4-peynirli-pizza.png' },
+            { id: 24, category: 'Pizza', title_tr: 'Ton Balıklı Pizza', title_en: 'Tuna Pizza', title_de: 'Thunfisch-Pizza', description_tr: 'El yapımı pizza sos, mozzarella, mısır, zeytin, soğan, renkli biberler, ton balığı', description_en: 'Handmade pizza sauce, mozzarella, corn, olive, onion, colorful peppers, tuna fish', description_de: 'Handgemachte Pizzasauce, Mozzarella, Mais, Oliven, Zwiebeln, bunte Paprika, Thunfisch', price: 440, image: 'images/pizza/ton-balikli-pizza.jpeg' },
+            { id: 25, category: 'Pizza', title_tr: 'Mantarlı Pizza', title_en: 'Mushroom Pizza', title_de: 'Pilz-Pizza', description_tr: 'El yapımı pizza sos, mozzarella, ege yeşilliği, karamelize soğan, mantar, trüf mayonez, zeytinyağı (32cm)', description_en: 'Handmade pizza sauce, mozzarella, Aegean greens, caramelized onion, mushroom, truffle mayo, olive oil (32cm)', description_de: 'Handgemachte Pizzasauce, Mozzarella, Ägäisches Grünzeug, karamellisierte Zwiebeln, Pilze, Trüffelmayonnaise, Olivenöl (32cm)', price: 350, image: 'images/pizza/mantarli-pizza.png' },
+            { id: 26, category: 'Pizza', title_tr: 'Vejetaryen Pizza', title_en: 'Vegetarian Pizza', title_de: 'Vegetarische Pizza', description_tr: 'El yapımı pizza sos, mozzarella, mantar, zeytin, renkli biberler, beyaz peynir, mısır, ege yeşilliği', description_en: 'Handmade pizza sauce, mozzarella, mushroom, olive, colorful peppers, white cheese, corn, Aegean greens', description_de: 'Handgemachte Pizzasauce, Mozzarella, Pilze, Oliven, bunte Paprika, Weißkäse, Mais, Ägäisches Grünzeug', price: 340, image: 'images/pizza/vejetaryan-pizza.jpeg' },
+            { id: 27, category: 'Pizza', title_tr: 'Köz Pizza', title_en: 'Roasted Veggie Pizza', title_de: 'Röstgemüse-Pizza', description_tr: 'El yapımı pizza sos, mozzarella, beyaz peynir, rokfor peyniri, köz biber, köz patlıcan, parmesan peyniri, zeytinyağı (32cm)', description_en: 'Handmade pizza sauce, mozzarella, white cheese, roquefort cheese, roasted pepper, roasted eggplant, parmesan cheese, olive oil (32cm)', description_de: 'Handgemachte Pizzasauce, Mozzarella, Weißkäse, Roquefortkäse, geröstete Paprika, geröstete Aubergine, Parmesankäse, Olivenöl (32cm)', price: 350, image: 'images/pizza/köz-pizza.jpeg' },
+            { id: 28, category: 'Pizza', title_tr: 'Pastırmalı Pizza', title_en: 'Pastrami Pizza', title_de: 'Pastrami-Pizza', description_tr: 'El yapımı pizza sos, mozzarella, pastırma, renkli biberler, mantar, soğan (32cm)', description_en: 'Handmade pizza sauce, mozzarella, pastrami, colorful peppers, mushroom, onion (32cm)', description_de: 'Handgemachte Pizzasauce, Mozzarella, Pastrami, bunte Paprika, Pilze, Zwiebeln (32cm)', price: 650, image: 'images/pizza/pastirmali-pizza.png' },
+
+            { id: 45, category: 'Makarna', title_tr: 'Penne Alfredo', title_en: 'Penne Alfredo', title_de: 'Penne Alfredo', description_tr: 'Penne makarna, tavuk, mantar, krema, sarımsak, zeytinyağı, pesto sos', description_en: 'Penne pasta, chicken, mushroom, cream, garlic, olive oil, pesto sauce', description_de: 'Penne Nudeln, Hähnchen, Pilze, Sahne, Knoblauch, Olivenöl, Pesto-Sauce', price: 250, image: 'images/makarna/penne-alfredo.png', ingredients_tr: 'Tavuk, Mantar, Krema, Sarımsak', ingredients_en: 'Chicken, Mushroom, Cream, Garlic', ingredients_de: 'Hähnchen, Pilze, Sahne, Knoblauch' },
+            { id: 40, category: 'Makarna', title_tr: 'Presto Special Makarna', title_en: 'Presto Special Pasta', title_de: 'Presto Special Nudeln', description_tr: 'Penne makarna, jalapeno, kuru acı biber, sarımsak, pulbiber, krema.', description_en: 'Penne pasta, jalapeno, dried hot pepper, garlic, chili flakes, cream.', description_de: 'Penne Nudeln, Jalapeños, getrocknete scharfe Paprika, Knoblauch, Chiliflocken, Sahne.', price: 200, image: 'images/makarna/presto-special-makarna.jpeg', ingredients_tr: 'Jalapeno, Acı Biber, Krema, Sarımsak', ingredients_en: 'Jalapeno, Hot Pepper, Cream, Garlic', ingredients_de: 'Jalapeño, Scharfer Pfeffer, Sahne, Knoblauch' },
+            { id: 46, category: 'Makarna', title_tr: 'Tavuklu Mantarlı Special Makarna', title_en: 'Chicken & Mushroom Special Pasta', title_de: 'Spezielle Nudeln mit Hähnchen und Pilzen', description_tr: 'Tavuk, mantar, jalapeno, kuru acı biber, sarımsak, pulbiber, krema.', description_en: 'Chicken, mushroom, jalapeno, dried hot pepper, garlic, chili flakes, cream.', description_de: 'Hähnchen, Pilze, Jalapeños, getrocknete scharfe Paprika, Knoblauch, Chiliflocken, Sahne.', price: 250, image: 'images/makarna/tavuklu-mantarlı-presto.jpeg', ingredients_tr: 'Tavuk, Mantar, Jalapeno, Acı Biber, Krema, Sarımsak', ingredients_en: 'Chicken, Mushroom, Jalapeno, Hot Pepper, Cream, Garlic', ingredients_de: 'Hähnchen, Pilze, Jalapeño, Scharfer Pfeffer, Sahne, Knoblauch' },
+            { id: 41, category: 'Makarna', title_tr: 'Köri Soslu Penne', title_en: 'Penne with Curry Sauce', title_de: 'Penne mit Currysauce', description_tr: 'Penne makarna, tavuk, mantar, krema, köri, parmesan peyniri.', description_en: 'Penne pasta, chicken, mushroom, cream, curry, parmesan cheese.', description_de: 'Penne Nudeln, Hähnchen, Pilze, Sahne, Curry, Parmesankäse.', price: 250, image: 'images/makarna/köri-soslu-penne.jpeg', ingredients_tr: 'Tavuk, Mantar, Köri, Krema', ingredients_en: 'Chicken, Mushroom, Curry, Cream', ingredients_de: 'Hähnchen, Pilze, Curry, Sahne' },
+            { id: 42, category: 'Makarna', title_tr: 'Fettucini Alfredo', title_en: 'Fettuccine Alfredo', title_de: 'Fettuccine Alfredo', description_tr: 'Fettuçini makarna, tavuk, mantar, krema, sarımsak, zeytinyağı, pesto sos.', description_en: 'Fettuccine pasta, chicken, mushroom, cream, garlic, olive oil, pesto sauce.', description_de: 'Fettuccine Nudeln, Hähnchen, Pilze, Sahne, Knoblauch, Olivenöl, Pesto-Sauce.', price: 300, image: 'images/makarna/fettucini-alfredo.jpeg', ingredients_tr: 'Tavuk, Mantar, Krema, Pesto', ingredients_en: 'Chicken, Mushroom, Cream, Pesto', ingredients_de: 'Hähnchen, Pilze, Sahne, Pesto' },
+            { id: 47, category: 'Makarna', title_tr: 'Çıtır Tavuklu Makarna', title_en: 'Crispy Chicken Pasta', title_de: 'Knusprige Hähnchen-Pasta', description_tr: 'Penne makarna, çıtır tavuk, sarımsak, mısır, jalapeno, kuru biber, krema.', description_en: 'Penne pasta, crispy chicken, garlic, corn, jalapeno, dried pepper, cream.', description_de: 'Penne Nudeln, knuspriges Hähnchen, Knoblauch, Mais, Jalapeño, getrocknete Paprika, Sahne.', price: 280, image: 'images/makarna/citir-tavuklu-makarna.png', ingredients_tr: 'Çıtır Tavuk, Sarımsak, Mısır, Jalapeno, Kuru Biber, Krema', ingredients_en: 'Crispy Chicken, Garlic, Corn, Jalapeno, Dried Pepper, Cream', ingredients_de: 'Knuspriges Hähnchen, Knoblauch, Mais, Jalapeño, Getrocknete Paprika, Sahne' },
+            { id: 43, category: 'Makarna', title_tr: 'Penne Arabiata', title_en: 'Penne Arrabbiata', title_de: 'Penne Arrabbiata', description_tr: 'Penne makarna, el yapımı domates sos, acı sos, zeytin, parmesan peyniri, pesto sos.', description_en: 'Penne pasta, handmade tomato sauce, hot sauce, olives, parmesan cheese, pesto sauce.', description_de: 'Penne Nudeln, handgemachte Tomatensauce, scharfe Sauce, Oliven, Parmesankäse, Pesto-Sauce.', price: 200, image: 'images/makarna/penne-arabiata.jpeg', ingredients_tr: 'Domates Sos, Acı Sos, Zeytin, Pesto', ingredients_en: 'Tomato Sauce, Hot Sauce, Olives, Pesto', ingredients_de: 'Tomatensauce, Scharfe Sauce, Oliven, Pesto' },
+            { id: 44, category: 'Makarna', title_tr: 'San Pesto', title_en: 'San Pesto', title_de: 'San Pesto', description_tr: 'Penne makarna, tavuk, mantar, pesto sos, parmesan peyniri, krema.', description_en: 'Penne pasta, chicken, mushroom, pesto sauce, parmesan cheese, cream.', description_de: 'Penne Nudeln, Hähnchen, Pilze, Pesto-Sauce, Parmesankäse, Sahne.', price: 280, image: 'images/makarna/san-pesto.jpeg', ingredients_tr: 'Tavuk, Mantar, Pesto, Krema', ingredients_en: 'Chicken, Mushroom, Pesto, Cream', ingredients_de: 'Hähnchen, Pilze, Pesto, Sahne' },
+            
+            { id: 20, category: 'Atıştırmalıklar', title_tr: 'Kaşık Patates Cipsi', title_en: 'Potato Dippers', title_de: 'Kartoffel-Dippers', description_tr: 'Özel kaşık patates cipsi.', description_en: 'Special potato dippers.', description_de: 'Spezielle Kartoffel-Dippers.', price: 130, image: 'images/atistirmaliklar/kasik-patates-cipsi.png' },
+            { id: 21, category: 'Atıştırmalıklar', title_tr: 'Çıtır Tavuk Tabağı', title_en: 'Crispy Chicken Plate', title_de: 'Knuspriger Hähnchenteller', description_tr: '3 adet çıtır tavuk, 3 adet soğan halkası, kaşık patates. 2 adet sosla servis edilir.', description_en: '3 crispy chicken tenders, 3 onion rings, potato dippers. Served with 2 sauces.', description_de: '3 knusprige Hähnchen, 3 Zwiebelringe, Kartoffel-Dippers. Serviert mit 2 Saucen.', price: 280, image: 'images/atistirmaliklar/citir-tavuk-tabagi.png' },
+            { id: 22, category: 'Atıştırmalıklar', title_tr: 'Çıtır Sepeti', title_en: 'Crispy Basket', title_de: 'Knusperkorb', description_tr: 'Kaşık patates, 3 adet soğan halkası, 2 adet mozzarella sticks, 2 adet sosis, 2 adet çıtır tavuk. 2 adet sosla servis edilir.', description_en: 'Potato dippers, 3 onion rings, 2 mozzarella sticks, 2 sausages, 2 crispy chickens. Served with 2 sauces.', description_de: 'Kartoffel-Dippers, 3 Zwiebelringe, 2 Mozzarella-Sticks, 2 Würstchen, 2 knusprige Hähnchen. Serviert mit 2 Saucen.', price: 320, image: 'images/atistirmaliklar/citir-sepeti.png' },
+            { id: 230, category: 'Atıştırmalıklar', title_tr: 'Soğan Halkası', title_en: 'Onion Rings', title_de: 'Zwiebelringe', description_tr: '12 adet. 2 adet sosla servis edilir.', description_en: '12 pieces. Served with 2 sauces.', description_de: '12 Stück. Serviert mit 2 Saucen.', price: 130, image: 'images/atistirmaliklar/sogan-halkasi.png' },
+
+            { id: 30, category: 'Tatlılar', title_tr: 'Çikolatalı Pizza', title_en: 'Chocolate Pizza', title_de: 'Schokoladenpizza', description_tr: 'Sütlü belçika çikolatası, sütlü beyaz belçika çikolatası, muz, çilek, badem', description_en: 'Milk Belgian chocolate, white milk Belgian chocolate, banana, strawberry, almonds', description_de: 'Belgische Milchschokolade, belgische weiße Schokolade, Banane, Erdbeere, Mandeln', price: 550, image: 'images/pizza/cikolatali-pizza.png' },
+            { id: 29, category: 'Tatlılar', title_tr: 'Tahinli Ballı Pizza', title_en: 'Tahini & Honey Pizza', title_de: 'Tahini-Honig-Pizza', description_tr: 'Tahin, şeker, bal, ceviz', description_en: 'Tahini, sugar, honey, walnuts', description_de: 'Tahini, Zucker, Honig, Walnüsse', price: 350, image: 'images/pizza/tahin-balli-pizza.jpeg' },
+
+            { id: 50, category: 'İçecekler', title_tr: 'Cola 30cl', title_en: 'Cola 30cl', title_de: 'Cola 30cl', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/kola.jpg', search_tags: 'kola cola coca-cola' },
+            { id: 51, category: 'İçecekler', title_tr: 'Fanta 30cl', title_en: 'Fanta 30cl', title_de: 'Fanta 30cl', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/fanta.png' },
+            { id: 52, category: 'İçecekler', title_tr: 'Sprite 30cl', title_en: 'Sprite 30cl', title_de: 'Sprite 30cl', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/sprite.jpg' },
+            { id: 53, category: 'İçecekler', title_tr: 'Cola 33cl', title_en: 'Cola 33cl', title_de: 'Cola 33cl', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/kola-kutu.jpg', search_tags: 'kola cola coca-cola' },
+            { id: 54, category: 'İçecekler', title_tr: 'Fanta 33cl', title_en: 'Fanta 33cl', title_de: 'Fanta 33cl', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/fanta-kutu.jpg' },
+            { id: 55, category: 'İçecekler', title_tr: 'Sprite 33cl', title_en: 'Sprite 33cl', title_de: 'Sprite 33cl', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/sprite-kutu.jpg' },
+            { id: 56, category: 'İçecekler', title_tr: 'Fuse Tea Şeftali', title_en: 'Fuse Tea Peach', title_de: 'Fuse Tea Pfirsich', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/fuse-tea-seftali.jpg' },
+            { id: 57, category: 'İçecekler', title_tr: 'Fuse Tea Mango', title_en: 'Fuse Tea Mango', title_de: 'Fuse Tea Mango', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/fuse-tea-mango.jfif' },
+            { id: 58, category: 'İçecekler', title_tr: 'Fuse Tea Karpuz', title_en: 'Fuse Tea Watermelon', title_de: 'Fuse Tea Wassermelone', description_tr: '', description_en: '', description_de: '', price: 80, image: 'images/icecekler/fuse-tea-karpuz.jfif' },
+            { id: 59, category: 'İçecekler', title_tr: 'Cola 1L', title_en: 'Cola 1L', title_de: 'Cola 1L', description_tr: '', description_en: '', description_de: '', price: 120, image: 'images/icecekler/kola-1l.jpg', search_tags: 'kola cola coca-cola' },
+            { id: 60, category: 'İçecekler', title_tr: 'Cola Zero 1L', title_en: 'Cola Zero 1L', title_de: 'Cola Zero 1L', description_tr: '', description_en: '', description_de: '', price: 120, image: 'images/icecekler/kola-zero-1l.jpg', search_tags: 'kola cola coca-cola' },
+            { id: 61, category: 'İçecekler', title_tr: 'Sprite 1L', title_en: 'Sprite 1L', title_de: 'Sprite 1L', description_tr: '', description_en: '', description_de: '', price: 120, image: 'images/icecekler/sprite-1l.jpg' },
+            { id: 62, category: 'İçecekler', title_tr: 'Su', title_en: 'Water', title_de: 'Wasser', description_tr: '', description_en: '', description_de: '', price: 20, image: 'images/icecekler/su.jpg' },
+            { id: 63, category: 'İçecekler', title_tr: 'Soda', title_en: 'Mineral Water', title_de: 'Mineralwasser', description_tr: '', description_en: '', description_de: '', price: 40, image: 'images/icecekler/soda.jpg' },
+            { id: 64, category: 'İçecekler', title_tr: 'Ayran', title_en: 'Ayran', title_de: 'Ayran', description_tr: '', description_en: '', description_de: '', price: 60, image: 'images/icecekler/ayran.jpg' }
+        ];
+
+        const LiveClock = ({ lang }) => {
+            const [date, setDate] = useState(new Date());
+
+            useEffect(() => {
+                const timer = setInterval(() => setDate(new Date()), 60000); 
+                return () => clearInterval(timer);
+            }, []);
+
+            const rawDate = date.toLocaleDateString(lang === 'tr' ? 'tr-TR' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const dateStr = rawDate.split(' ').map(w => w.charAt(0).toLocaleUpperCase(lang) + w.slice(1)).join(' ');
+            const timeStr = date.toLocaleTimeString(lang === 'tr' ? 'tr-TR' : 'en-US', { hour: '2-digit', minute: '2-digit' }).replace(':', '.');
+
+            return (
+                <div className="bg-black/40 backdrop-blur-md text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 shadow-sm flex items-center gap-1.5">
+                    <span>{dateStr}</span>
+                    <span className="text-white/60">-</span>
+                    <span className="font-bold">{timeStr}</span>
+                </div>
+            );
+        };
+
+        function App() {
+            const [activePage, setActivePage] = useState('menu');
+            const [activeCategory, setActiveCategory] = useState('Pizza');
+            const [selectedItem, setSelectedItem] = useState(null);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [scrolled, setScrolled] = useState(false);
+            const [isLangMenuOpen, setIsLangMenuOpen] = useState(false);
+            const [viewMode, setViewMode] = useState('list');
+            
+            const categoryScrollRef = useRef(null);
+            
+            const [darkMode, setDarkMode] = useState(() => {
+                const savedMode = localStorage.getItem('sanpresto_darkMode');
+                return savedMode ? savedMode === 'true' : false;
+            });
+            
+            const [lang, setLang] = useState(() => {
+                const savedLang = localStorage.getItem('sanpresto_lang');
+                return savedLang || 'tr';
+            });
+
+            const t = (key) => TRANSLATIONS[lang][key] || key;
+            const itemText = (item, field) => item[`${field}_${lang}`] || item[`${field}_tr`];
+            const handleImageError = (e) => { e.target.onerror = null; e.target.src = FALLBACK_IMAGE; };
+
+            const activeCategoryIndex = CATEGORIES.findIndex(cat => cat.id === activeCategory);
+            const showLeftArrow = activeCategoryIndex > 0;
+            const showRightArrow = activeCategoryIndex < CATEGORIES.length - 1;
+
+            const scrollCategories = (direction) => {
+                if (direction === 'left' && activeCategoryIndex > 0) {
+                    const nextCat = CATEGORIES[activeCategoryIndex - 1].id;
+                    setActiveCategory(nextCat);
+                    setSearchTerm('');
+                } else if (direction === 'right' && activeCategoryIndex < CATEGORIES.length - 1) {
+                    const nextCat = CATEGORIES[activeCategoryIndex + 1].id;
+                    setActiveCategory(nextCat);
+                    setSearchTerm('');
+                }
+            };
+
+            useEffect(() => {
+                const activeBtn = document.getElementById(`cat-btn-${activeCategory}`);
+                if (activeBtn && categoryScrollRef.current) {
+                    activeBtn.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'nearest',
+                        inline: 'center'
+                    });
+                }
+            }, [activeCategory]);
+
+            useEffect(() => {
+                try {
+                    window.history.pushState({ page: 'menu' }, '', window.location.href);
+                } catch(e) {}
+
+                const handlePopState = () => {
+                    setSelectedItem(prevItem => {
+                        if (prevItem) {
+                            try {
+                                window.history.pushState({ page: 'menu' }, '', window.location.href);
+                            } catch(e) {}
+                            return null;
+                        } else {
+                            try {
+                                if (window.location.protocol !== 'blob:' && window.location.protocol !== 'data:') {
+                                    window.location.replace('./index.html');
+                                }
+                            } catch (error) {
+                                console.error("Geri dönüş yönlendirmesi engellendi:", error);
+                            }
+                            return prevItem;
+                        }
+                    });
+                };
+
+                window.addEventListener('popstate', handlePopState);
+                return () => window.removeEventListener('popstate', handlePopState);
+            }, []);
+
+            useEffect(() => {
+                const timeoutId = setTimeout(() => {
+                        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+                    }, 10);
+                    return () => clearTimeout(timeoutId);
+            }, [activePage]);
+
+            useEffect(() => {
+                localStorage.setItem('sanpresto_darkMode', darkMode);
+            }, [darkMode]);
+
+            useEffect(() => {
+                localStorage.setItem('sanpresto_lang', lang);
+                document.documentElement.lang = lang;
+            }, [lang]);
+
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 20);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            const filteredItems = useMemo(() => {
+                return MENU_ITEMS.filter(item => {
+                    if (searchTerm.trim() !== '') {
+                        const toLower = (str) => (str || '').toLocaleLowerCase('tr-TR');
+                        const searchLower = toLower(searchTerm);
+                        const title = toLower(itemText(item, 'title'));
+                        const categoryName = toLower(item.category);
+                        const catObj = CATEGORIES.find(c => c.id === item.category);
+                        const catTr = catObj ? toLower(catObj.name_tr) : '';
+                        const catEn = catObj ? toLower(catObj.name_en) : '';
+                        
+                        const searchTags = toLower(item.search_tags || '');
+
+                        return title.includes(searchLower) || 
+                               categoryName.includes(searchLower) || 
+                               catTr.includes(searchLower) || 
+                               catEn.includes(searchLower) ||
+                               searchTags.includes(searchLower);
+                    }
+                    return item.category === activeCategory;
+                });
+            }, [activeCategory, searchTerm, lang]);
+
+            const handleNavClick = (page) => {
+                if (activePage === page) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    setActivePage(page);
+                }
+            };
+
+            const isListMode = viewMode === 'list';
+
+            return (
+                <div className={`${darkMode ? 'dark' : ''}`}>
+                    <div className="min-h-screen flex flex-col bg-background dark:bg-darkBackground transition-colors duration-300 relative">
+                    
+                        <header className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden rounded-b-[2rem] shadow-sm z-0">
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+                            {/* HATA DÜZELTİLDİ: Sanpretto.jfif yerine sanpresto.jfif, fetchPriority eklendi hemen yüklenecek */}
+                            <img 
+                                src="sanpresto.jfif" 
+                                className="w-full h-full object-cover"
+                                alt="SanPresto Header"
+                                fetchPriority="high"
+                                onError={(e) => {
+                                    e.target.onerror = null; 
+                                    e.target.src = 'images/sanpresto.jfif'
+                                }}
+                            />
+                            
+                            <div className="absolute top-4 left-4 z-30">
+                                <LiveClock lang={lang} />
+                            </div>
+
+                            <div className="absolute top-4 right-4 z-50 flex items-center gap-2">
+                                <div className="relative">
+                                    <button 
+                                        onClick={() => setIsLangMenuOpen(!isLangMenuOpen)}
+                                        className="flex items-center gap-1.5 bg-black/40 backdrop-blur-md text-white px-3 py-2 rounded-full text-xs font-bold border border-white/10 hover:bg-black/60 transition-colors shadow-sm"
+                                    >
+                                        {lang === 'tr' && '🇹🇷 TR'}
+                                        {lang === 'en' && '🇬🇧 EN'}
+                                        {lang === 'de' && '🇩🇪 DE'}
+                                        <Icon path={Icons.ChevronDown} size={14} className={`transition-transform duration-300 ${isLangMenuOpen ? 'rotate-180' : ''}`} />
+                                    </button>
+
+                                    {isLangMenuOpen && (
+                                        <>
+                                            <div className="fixed inset-0 z-40" onClick={() => setIsLangMenuOpen(false)}></div>
+                                            
+                                            <div className="absolute top-full right-0 mt-2 w-24 bg-white dark:bg-darkSurface rounded-xl shadow-xl border border-gray-100 dark:border-gray-800 overflow-hidden z-50 animate-fade-in flex flex-col">
+                                                {['tr', 'en', 'de'].map(l => (
+                                                    <button
+                                                        key={l}
+                                                        onClick={() => { setLang(l); setIsLangMenuOpen(false); }}
+                                                        className={`flex items-center gap-2 px-3 py-2.5 text-sm font-bold transition-colors ${lang === l ? 'bg-primary/10 text-primary' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800'}`}
+                                                    >
+                                                        {l === 'tr' && '🇹🇷 TR'}
+                                                        {l === 'en' && '🇬🇧 EN'}
+                                                        {l === 'de' && '🇩🇪 DE'}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+
+                                <button 
+                                    aria-label={t('switchTheme')}
+                                    onClick={() => setDarkMode(!darkMode)}
+                                    className="bg-black/40 backdrop-blur-md text-white p-2 rounded-full border border-white/10 hover:bg-black/60 transition-colors relative z-50"
+                                >
+                                    <Icon path={Icons.Sun} size={16} />
+                                </button>
+                            </div>
+                        </header>
+
+                        <div className="flex-1 w-full max-w-screen-xl mx-auto flex flex-col pb-20 md:pb-20">
+                            {activePage === 'menu' ? (
+                                <>
+                                    <div className={`sticky top-0 z-40 transition-all duration-300 ${scrolled ? 'bg-white/95 dark:bg-darkSurface/95 backdrop-blur-md shadow-sm pt-2' : 'bg-transparent pt-4'}`}>
+                                        
+                                        {/* GÜNCELLEME: Arama barı artık kaydırıldığında gizlenmeyecek ve sabit kalacak */}
+                                        <div className="px-4 mb-2 max-w-2xl mx-auto">
+                                            <div className="flex items-center gap-2 h-12 w-full transition-all duration-300">
+                                                <div className="relative flex-1">
+                                                    <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none text-gray-400">
+                                                        <Icon path={Icons.Search} size={18} />
+                                                    </div>
+                                                    <input 
+                                                        type="text" 
+                                                        placeholder={t('searchPlaceholder')}
+                                                        className="w-full pl-10 pr-10 py-3 bg-white dark:bg-darkSurface dark:text-white rounded-2xl border-none shadow-soft text-sm focus:ring-2 focus:ring-primary/50 outline-none placeholder:text-gray-400"
+                                                        value={searchTerm}
+                                                        onChange={e => setSearchTerm(e.target.value)}
+                                                    />
+                                                    {searchTerm && (
+                                                        <button 
+                                                            aria-label={t('close')}
+                                                            onClick={() => setSearchTerm('')}
+                                                            className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-primary transition-colors cursor-pointer"
+                                                        >
+                                                            <Icon path={Icons.X} size={18} />
+                                                        </button>
+                                                    )}
+                                                </div>
+
+                                                <button
+                                                    onClick={() => setViewMode(viewMode === 'list' ? 'grid' : 'list')}
+                                                    className="bg-white dark:bg-darkSurface dark:text-white p-3 rounded-2xl shadow-soft hover:text-primary transition-colors flex items-center justify-center shrink-0 border border-transparent dark:border-gray-800"
+                                                    title={isListMode ? 'İkili Görünüm' : 'Tekli Görünüm'}
+                                                >
+                                                    <Icon path={isListMode ? Icons.Grid : Icons.List} size={20} />
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {/* Kategori Seçim Alanı */}
+                                        <div className="relative w-full max-w-full">
+                                            <div className={`absolute left-0 top-0 bottom-4 w-12 sm:w-16 bg-gradient-to-r from-background dark:from-darkBackground via-background/80 dark:via-darkBackground/80 to-transparent z-10 flex items-center justify-start pl-1 sm:pl-2 transition-opacity duration-300 pointer-events-none ${showLeftArrow ? 'opacity-100' : 'opacity-0'} ${scrolled ? 'from-white dark:from-darkSurface via-white/80 dark:via-darkSurface/80' : ''}`}>
+                                                <button onClick={() => scrollCategories('left')} className="pointer-events-auto bg-white dark:bg-gray-800 rounded-full p-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.15)] text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors">
+                                                    <Icon path={Icons.ChevronLeft} size={16} />
+                                                </button>
+                                            </div>
+
+                                            <div 
+                                                ref={categoryScrollRef}
+                                                className="flex overflow-x-auto hide-scrollbar gap-2 px-4 pb-4 pt-1 md:justify-center relative scroll-smooth"
+                                            >
+                                                {CATEGORIES.map(cat => (
+                                                    <button
+                                                        key={cat.id}
+                                                        id={`cat-btn-${cat.id}`}
+                                                        onClick={() => {
+                                                            setActiveCategory(cat.id);
+                                                            setSearchTerm('');
+                                                        }}
+                                                        className={`px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 shrink-0 ${
+                                                            activeCategory === cat.id && searchTerm === ''
+                                                            ? 'bg-secondary dark:bg-primary text-white shadow-lg dark:shadow-glow transform scale-105' 
+                                                            : 'bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-300 border border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600'
+                                                        }`}
+                                                    >
+                                                        {cat[`name_${lang}`] || cat.name_tr}
+                                                    </button>
+                                                ))}
+                                            </div>
+
+                                            <div className={`absolute right-0 top-0 bottom-4 w-12 sm:w-16 bg-gradient-to-l from-background dark:from-darkBackground via-background/80 dark:via-darkBackground/80 to-transparent z-10 flex items-center justify-end pr-1 sm:pr-2 transition-opacity duration-300 pointer-events-none ${showRightArrow ? 'opacity-100' : 'opacity-0'} ${scrolled ? 'from-white dark:from-darkSurface via-white/80 dark:via-darkSurface/80' : ''}`}>
+                                                <button onClick={() => scrollCategories('right')} className="pointer-events-auto bg-white dark:bg-gray-800 rounded-full p-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.15)] text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors">
+                                                    <Icon path={Icons.ChevronRight} size={16} />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <main className={`flex-1 px-4 py-4 grid animate-fade-in items-start gap-4 ${
+                                        isListMode 
+                                        ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4' 
+                                        : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3'
+                                    }`}>
+                                        {filteredItems.length === 0 ? (
+                                            <div className="col-span-full text-center py-20 opacity-50 flex flex-col items-center dark:text-gray-400">
+                                                <Icon path={Icons.Search} size={40} className="mb-2 text-gray-300 dark:text-gray-600"/>
+                                                <p>{t('notFound')}</p>
+                                            </div>
+                                        ) : (
+                                            filteredItems.map(item => (
+                                                <div 
+                                                    key={item.id} 
+                                                    onClick={() => setSelectedItem(item)}
+                                                    className={`group bg-white dark:bg-darkSurface rounded-2xl shadow-soft transition-transform hover:-translate-y-1 cursor-pointer relative overflow-hidden border border-transparent dark:border-gray-800 ${
+                                                        isListMode 
+                                                        ? 'p-3 flex gap-4' 
+                                                        : 'p-2.5 flex flex-col gap-2'
+                                                    }`}
+                                                >
+                                                    <div className={`relative shrink-0 rounded-xl overflow-hidden ${
+                                                        isListMode 
+                                                        ? 'w-28 h-28 md:w-32 md:h-32' 
+                                                        : 'w-full aspect-square'
+                                                    } ${item.category === 'İçecekler' ? 'bg-white p-2' : 'bg-gray-100 dark:bg-gray-800'}`}>
+                                                        {/* GÜNCELLEME: loading="lazy" silindi, görseller hemen yüklenecek */}
+                                                        <img 
+                                                            src={item.image} 
+                                                            alt={itemText(item, 'title')} 
+                                                            className={`w-full h-full group-hover:scale-110 transition-transform duration-500 ${item.category === 'İçecekler' ? 'object-contain' : 'object-cover'}`}
+                                                            onError={handleImageError}
+                                                            decoding="async"
+                                                        />
+                                                        <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                            <div className="bg-white/90 p-1.5 rounded-full shadow-lg">
+                                                                <Icon path={Icons.Maximize} size={16} className="text-gray-800"/>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div className="flex-1 flex flex-col justify-between py-0.5">
+                                                        <div>
+                                                            <div className="flex justify-between items-start">
+                                                                <h3 className={`font-semibold text-gray-900 dark:text-white leading-tight mb-1 ${
+                                                                    isListMode ? 'text-sm sm:text-base' : 'text-xs sm:text-sm line-clamp-1'
+                                                                }`}>{itemText(item, 'title')}</h3>
+                                                            </div>
+                                                            <p className={`text-gray-500 dark:text-gray-400 leading-relaxed ${
+                                                                isListMode 
+                                                                ? 'text-xs line-clamp-2 min-h-[2.5rem]' 
+                                                                : 'text-[10px] line-clamp-2 min-h-[1.5rem]'
+                                                            }`}>
+                                                                {itemText(item, 'description') || '\u00A0'}
+                                                            </p>
+                                                        </div>
+                                                        
+                                                        <div className={`flex items-end justify-between ${isListMode ? 'mt-2' : 'mt-1.5'}`}>
+                                                            <span className={`font-bold text-gray-900 dark:text-gray-100 ${
+                                                                isListMode ? 'text-lg' : 'text-sm sm:text-base'
+                                                            }`}>{item.price}₺</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </main>
+                                </>
+                            ) : (
+                                <main className="flex-1 px-4 py-8 animate-fade-in relative z-10 -mt-6 bg-background dark:bg-darkBackground rounded-t-3xl flex flex-col items-center">
+                                    <div className="text-center mb-6">
+                                        <h2 className="text-3xl font-bold text-gray-900 dark:text-white">{t('contact')}</h2>
+                                        <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm">{t('contactSubtitle')}</p>
+                                    </div>
+
+                                    <div className="bg-white dark:bg-darkSurface rounded-3xl p-5 sm:p-6 shadow-soft border border-gray-100 dark:border-gray-800 flex flex-col gap-5 max-w-xl mx-auto w-full">
+                                        
+                                        <div className="flex items-start sm:items-center gap-4">
+                                            <div className="p-3 bg-primary/10 rounded-2xl text-primary shrink-0 mt-1 sm:mt-0">
+                                                <Icon path={Icons.MapPin} size={22} />
+                                            </div>
+                                            <div className="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                                <div>
+                                                    <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base mb-1">{t('address')}</h3>
+                                                    <p className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm leading-relaxed mb-2 sm:mb-0">
+                                                       Yunusemre, Yunus Emre Cd. No: 85/A, 20100 Pamukkale/Denizli
+                                                    </p>
+                                                </div>
+                                                <a href="https://maps.app.goo.gl/B6pLfhDtxYChm83m8" target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary/10 text-primary text-xs sm:text-sm font-semibold rounded-xl hover:bg-primary/20 transition-colors shrink-0">
+                                                    <Icon path={Icons.MapPin} size={16} />
+                                                    {t('getDirections')}
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        <div className="h-px w-full bg-gray-50 dark:bg-gray-800/60"></div>
+
+                                        <div className="flex items-start sm:items-center gap-4">
+                                            <div className="p-3 bg-primary/10 rounded-2xl text-primary shrink-0 mt-1 sm:mt-0">
+                                                <Icon path={Icons.Phone} size={22} />
+                                            </div>
+                                            <div className="flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                                <div>
+                                                    <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base mb-1">{t('phone')}</h3>
+                                                    <a href="tel:+905398944856" className="text-gray-500 dark:text-gray-400 text-xs sm:text-sm hover:text-primary transition-colors block mb-2 sm:mb-0">
+                                                        +90 (539) 894 48 56
+                                                    </a>
+                                                </div>
+                                                <a href="tel:+905398944856" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-primary/10 text-primary text-xs sm:text-sm font-semibold rounded-xl hover:bg-primary/20 transition-colors shrink-0">
+                                                    <Icon path={Icons.Phone} size={16} />
+                                                    {t('call')}
+                                                </a>
+                                            </div>
+                                        </div>
+
+                                        <div className="h-px w-full bg-gray-50 dark:bg-gray-800/60"></div>
+
+                                        <div className="flex items-start gap-4">
+                                            <div className="p-3 bg-primary/10 rounded-2xl text-primary shrink-0">
+                                                <Icon path={Icons.Clock} size={22} />
+                                            </div>
+                                            <div className="flex-1 w-full">
+                                                <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base mb-2">{t('workingHours')}</h3>
+                                                <div className="flex flex-col gap-1.5 w-full">
+                                                    {WORKING_DAYS[lang].map((day, idx) => (
+                                                        <div key={day} className={`flex justify-between items-center text-xs sm:text-sm text-gray-500 dark:text-gray-400 ${idx !== 6 ? 'border-b border-gray-50 dark:border-gray-800/60 pb-1.5' : ''}`}>
+                                                            <span>{day}</span>
+                                                            <span className="font-medium text-gray-900 dark:text-white">12:00 – 02:00</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="h-px w-full bg-gray-50 dark:bg-gray-800/60"></div>
+
+                                        <a href="https://instagram.com/sanpresto_" target="_blank" rel="noreferrer" className="flex items-center gap-4 group cursor-pointer">
+                                            <div className="p-3 bg-primary/10 group-hover:bg-primary/20 transition-colors rounded-2xl text-primary shrink-0">
+                                                <Icon path={Icons.Instagram} size={22} />
+                                            </div>
+                                            <div className="flex-1 flex justify-between items-center">
+                                                <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base group-hover:text-primary transition-colors">{t('socialMedia')}</h3>
+                                                <span className="px-4 py-2 bg-gray-50 dark:bg-gray-800 text-primary text-xs sm:text-sm font-semibold rounded-xl group-hover:bg-primary/10 transition-colors flex items-center gap-1">
+                                                    @sanpresto_
+                                                </span>
+                                            </div>
+                                        </a>
+                                        
+                                    </div>
+                                </main>
+                            )}
+                        </div>
+
+                        {}
+                        {selectedItem && activePage === 'menu' && (
+                            <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+                                <div 
+                                    className="absolute inset-0 bg-black/80 backdrop-blur-sm transition-opacity animate-fade-in"
+                                    onClick={() => setSelectedItem(null)}
+                                ></div>
+                                <div className="relative bg-white dark:bg-darkSurface w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-zoom-in">
+                                    <button 
+                                        aria-label={t('close')}
+                                        onClick={() => setSelectedItem(null)}
+                                        className="absolute top-4 right-4 z-10 bg-black/30 hover:bg-black/50 backdrop-blur text-white p-2 rounded-full transition-colors"
+                                    >
+                                        <Icon path={Icons.X} size={20} />
+                                    </button>
+
+                                    <div className="overflow-y-auto w-full hide-scrollbar">
+                                        <div className={`h-64 sm:h-80 w-full relative shrink-0 ${selectedItem.category === 'İçecekler' ? 'bg-white p-6' : ''}`}>
+                                            <img 
+                                                src={selectedItem.image} 
+                                                className={`w-full h-full ${selectedItem.category === 'İçecekler' ? 'object-contain' : 'object-cover'}`} 
+                                                alt={itemText(selectedItem, 'title')} 
+                                                onError={handleImageError}
+                                            />
+                                        </div>
+
+                                        <div className="p-6">
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h2 className="text-2xl font-bold text-gray-900 dark:text-white">{itemText(selectedItem, 'title')}</h2>
+                                                <span className="text-2xl font-bold text-primary">{selectedItem.price}₺</span>
+                                            </div>
+                                            
+                                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed mb-6 text-base">
+                                                {itemText(selectedItem, 'description')}
+                                            </p>
+
+                                            {itemText(selectedItem, 'ingredients') && (
+                                                <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-4 mb-2">
+                                                    <span className="text-gray-400 block text-xs mb-1">{t('ingredients')}</span>
+                                                    <span className="font-medium text-gray-800 dark:text-gray-200">{itemText(selectedItem, 'ingredients')}</span>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-darkSurface/95 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 px-6 nav-safe-padding z-50 flex items-center justify-center gap-16 shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+                            <div 
+                                className={`flex flex-col items-center gap-0.5 cursor-pointer transition-all duration-300 ${activePage === 'menu' ? 'text-primary' : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`} 
+                                onClick={() => handleNavClick('menu')}
+                            >
+                                <div className={`p-1 rounded-xl transition-all duration-300 ${activePage === 'menu' ? 'bg-primary/10 scale-110' : 'bg-transparent'}`}>
+                                    <Icon path={Icons.MenuIcon} size={22} />
+                                </div>
+                                <span className={`text-[10px] transition-all ${activePage === 'menu' ? 'font-bold' : 'font-medium'}`}>{t('menu')}</span>
+                            </div>
+
+                            <div 
+                                className={`flex flex-col items-center gap-0.5 cursor-pointer transition-all duration-300 ${activePage === 'contact' ? 'text-primary' : 'text-gray-400 dark:text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'}`} 
+                                onClick={() => handleNavClick('contact')}
+                            >
+                                <div className={`p-1 rounded-xl transition-all duration-300 ${activePage === 'contact' ? 'bg-primary/10 scale-110' : 'bg-transparent'}`}>
+                                    <Icon path={Icons.Phone} size={22} />
+                                </div>
+                                <span className={`text-[10px] transition-all ${activePage === 'contact' ? 'font-bold' : 'font-medium'}`}>{t('contact')}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

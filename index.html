@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SanPresto</title>
+    
+    <link rel="icon" type="image/jpeg" href="sanpretto.jfif">
+    <link rel="apple-touch-icon" sizes="180x180" href="sanpretto.jfif">
+    <link rel="icon" type="image/jpeg" sizes="192x192" href="sanpretto.jfif">
+    <link rel="icon" type="image/jpeg" sizes="512x512" href="sanpretto.jfif">
+    <link rel="preload" as="image" href="https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1920&auto=format&fit=crop">
+
+    <!-- CDN'ler daha stabil olan cdnjs ile ve React Production sürümleri ile değiştirildi -->
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script crossorigin="anonymous" src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.20/babel.min.js"></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        primary: '#FF5A1F',
+                        dark: '#0a0a0a',
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1s ease-out forwards',
+                        'fade-in': 'fadeIn 1.5s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 1.5s infinite',
+                        'page-exit': 'pageExit 0.8s ease-in-out forwards',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        shimmer: {
+                            '0%': { transform: 'translateX(-100%)' },
+                            '100%': { transform: 'translateX(100%)' },
+                        },
+                        pageExit: {
+                            '0%': { opacity: '1', transform: 'scale(1)', filter: 'blur(0px)' },
+                            '100%': { opacity: '0', transform: 'scale(1.15)', filter: 'blur(10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; overflow: hidden; }
+        .bg-image {
+            background-image: url('https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        .glass-card {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const Icon = ({ path, size = 24 }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                {path}
+            </svg>
+        );
+
+        const Icons = {
+            ArrowRight: <path d="M5 12h14M12 5l7 7-7 7"/>,
+            Utensils: <><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></>
+        };
+
+        function LandingPage() {
+            const [loaded, setLoaded] = useState(false);
+            const [isExiting, setIsExiting] = useState(false);
+
+            useEffect(() => {
+                setLoaded(true);
+            }, []);
+
+            const handleEnter = (e) => {
+                e.preventDefault(); 
+                setIsExiting(true);
+                
+                // Müşterinin karşılama ekranını gördüğünü kaydediyoruz
+                sessionStorage.setItem('sanpresto_landing_seen', 'true');
+                
+                setTimeout(() => {
+                    // Netlify klasör yönlendirme sorunu yaşamamak için ./ kaldırıldı
+                    window.location.assign('sanpresto.html');
+                }, 800);
+            };
+
+            return (
+                <div className={`relative h-screen w-full bg-dark text-white flex flex-col items-center justify-between py-12 px-6 overflow-hidden transition-all duration-300 ${isExiting ? 'animate-page-exit' : ''}`}>
+                    
+                    <div className={`absolute inset-0 bg-image z-0 transition-transform duration-[10s] ease-out ${loaded ? 'scale-110' : 'scale-100'}`}></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/30 z-10"></div>
+
+                    <div className="relative z-20 w-full max-w-md flex flex-col h-full justify-between">
+                        
+                        <div className="mt-12 text-center opacity-0 animate-fade-in-up" style={{animationDelay: '0.3s'}}>
+                            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/20 text-primary mb-6 ring-1 ring-primary/50 backdrop-blur-md">
+                                <Icon path={Icons.Utensils} size={32} />
+                            </div>
+                            <h1 className="font-serif text-5xl mb-2 tracking-tight">SanPresto</h1>
+                            <p className="text-gray-300 text-sm tracking-widest uppercase font-medium">İtalyan Ateşi</p>
+                        </div>
+
+                        <div className="flex-1"></div>
+
+                        <div className="mb-8 w-full opacity-0 animate-fade-in-up" style={{animationDelay: '0.9s'}}>
+                            <div className="text-center mb-6">
+                                <h2 className="text-2xl font-light leading-relaxed text-gray-200">
+                                    Fırından Sofranıza,<br/>
+                                    <span className="font-semibold text-primary">Pizza ve Makarna Aşkı.</span>
+                                </h2>
+                            </div>
+
+                            <a 
+                                href="sanpresto.html"
+                                onClick={handleEnter}
+                                className="group w-full bg-primary hover:bg-orange-600 text-white py-5 rounded-2xl font-bold text-lg shadow-[0_0_30px_-5px_rgba(255,90,31,0.5)] transition-all transform active:scale-[0.98] flex items-center justify-center gap-3 relative overflow-hidden cursor-pointer"
+                            >
+                                <span className="relative z-10">Menüyü İncele</span>
+                                <div className="relative z-10 transition-transform group-hover:translate-x-1">
+                                    <Icon path={Icons.ArrowRight} size={20} />
+                                </div>
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-[shimmer_1.5s_infinite]"></div>
+                            </a>
+                            
+                            <p className="text-center text-xs text-gray-500 mt-6 font-medium">
+                                © 2026 SanPresto Cafe
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<LandingPage />);
+    </script>
+</body>
+</html>
